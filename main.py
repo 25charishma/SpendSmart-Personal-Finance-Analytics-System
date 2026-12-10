@@ -1,4 +1,4 @@
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 from datetime import datetime
 
 
@@ -143,12 +143,16 @@ def update_expense(expenses):
 
             print("\nExpense Found!")
 
-            expense.expense_name = input("Enter New Expense Name: ").strip()
+            expense_name = input("Enter New Expense Name: ").strip()
+            category = input("Enter New Category: ").strip()
 
-            expense.category = input("Enter New Category: ").strip()
+            if not expense_name or not category:
+                print("Name and category cannot be empty.")
+                return
 
+            expense.expense_name = expense_name
+            expense.category = category
             expense.amount = get_amount()
-
             expense.expense_date = get_date()
 
             print("\nExpense record updated successfully!")
@@ -177,13 +181,7 @@ def delete_expense(expenses):
 # Function to display daily report
 def daily_report(expenses):
 
-    report_date = input("\nEnter Date (DD-MM-YYYY): ")
-
-    try:
-        datetime.strptime(report_date, "%d-%m-%Y")
-    except ValueError:
-        print("Invalid date format!")
-        return
+    report_date = get_date()
 
     result = [
         expense for expense in expenses
