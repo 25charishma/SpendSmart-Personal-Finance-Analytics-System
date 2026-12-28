@@ -1,18 +1,14 @@
+
 from dataclasses import dataclass, asdict
 from datetime import datetime
 import json
 import csv
-import math
 import pandas as pd
 
 
 # File names
 JSON_FILE = "transactions.json"
 CSV_FILE = "transactions.csv"
-
-
-# Lambda function
-calculate_average = lambda total, count: total / count if count else 0
 
 
 # Dataclass
@@ -26,295 +22,21 @@ class Transaction:
     transaction_date: str
 
 
-# Function to accept valid amount
-def get_amount():
-
-    while True:
-        try:
-            amount = float(input("Enter Amount: "))
-
-            if not math.isfinite(amount) or amount <= 0:
-                print("Amount must be greater than zero.")
-            else:
-                return amount
-
-        except ValueError:
-            print("Invalid input! Enter a number.")
-
-
-# Function to validate date
-def get_date():
-
-    while True:
-        date = input("Enter Date (DD-MM-YYYY): ").strip()
-
-        try:
-            valid_date = datetime.strptime(date, "%d-%m-%Y")
-            return valid_date.strftime("%d-%m-%Y")
-
-        except ValueError:
-            print("Invalid date format!")
-
-
-# Function to select transaction type
-def get_type():
-
-    while True:
-
-        print("1. Income")
-        print("2. Expense")
-
-        choice = input("Select Transaction Type: ")
-
-        if choice == "1":
-            return "Income"
-
-        elif choice == "2":
-            return "Expense"
-
-        else:
-            print("Invalid choice!")
-
-
-# Save records in JSON
-def save_json(transactions):
-
-    try:
-        data = [
-            asdict(transaction)
-            for transaction in transactions
-        ]
-
-        with open(JSON_FILE, "w", encoding="utf-8") as file:
-            json.dump(data, file, indent=4)
-
-        print("Records saved successfully!")
-        return True
-
-    except OSError as error:
-        print("Error saving file:", error)
-        return False
-
-
-# Load records from JSON
-def load_json():
-
-    try:
-        with open(JSON_FILE, "r", encoding="utf-8") as file:
-            data = json.load(file)
-
-        transactions = []
-
-        for record in data:
-            transactions.append(Transaction(**record))
-
-        print("Previous records loaded successfully!")
-
-        return transactions
-
-    except FileNotFoundError:
-        print("Starting new transaction records.")
-        return []
-
-    except (json.JSONDecodeError, TypeError, ValueError) as error:
-        print("Error loading file:", error)
-        return None
-
-
-# Linear search function
-def find_transaction(transactions, transaction_id):
-
-    for transaction in transactions:
-
-        if transaction.transaction_id == transaction_id:
-            return transaction
-
-    return None
-
-
-# Add transaction
-def add_transaction(transactions):
-
-    print("\n--- ADD TRANSACTION ---")
-
-    transaction_id = input("Enter Transaction ID: ").strip()
-
-    if not transaction_id:
-        print("ID cannot be empty.")
-        return
-
-    if find_transaction(transactions, transaction_id):
-        print("Transaction ID already exists!")
-        return
-
-    name = input("Enter Transaction Name: ").strip()
-
-    if not name:
-        print("Name cannot be empty.")
-        return
-
-    transaction_type = get_type()
-
-    category = input("Enter Category: ").strip().title()
-
-    if not category:
-        print("Category cannot be empty.")
-        return
-
-    amount = get_amount()
-    date = get_date()
-
-    transaction = Transaction(
-        transaction_id,
-        name,
-        transaction_type,
-        category,
-        amount,
-        date
-    )
-
-    transactions.append(transaction)
-
-    if save_json(transactions):
-        print("Transaction added successfully!")
-    else:
-        transactions.pop()
-
-
-# Display one transaction
-def display_transaction(transaction):
-
-    print("\nTransaction ID:", transaction.transaction_id)
-    print("Name:", transaction.transaction_name)
-    print("Type:", transaction.transaction_type)
-    print("Category:", transaction.category)
-    print(f"Amount: Rs. {transaction.amount:.2f}")
-    print("Date:", transaction.transaction_date)
-
-    print("-" * 50)
-
-
-# View all transactions
-def view_transactions(transactions):
-
-    print("\n--- ALL TRANSACTIONS ---")
-
-    if not transactions:
-        print("No transactions available.")
-        return
-
-    for transaction in transactions:
-        display_transaction(transaction)
-
-
-# Search transaction
-def search_transaction(transactions):
-
-    transaction_id = input(
-        "Enter Transaction ID to search: "
-    ).strip()
-
-    transaction = find_transaction(
-        transactions, transaction_id
-    )
-
-    if transaction:
-        print("Transaction found!")
-        display_transaction(transaction)
-
-    else:
-        print("Transaction not found.")
-
-
-# Update transaction
-def update_transaction(transactions):
-
-    transaction_id = input(
-        "Enter Transaction ID to update: "
-    ).strip()
-
-    transaction = find_transaction(
-        transactions, transaction_id
-    )
-
-    if transaction is None:
-        print("Transaction not found.")
-        return
-
-    print("\nEnter New Details")
-
-    name = input("Enter New Name: ").strip()
-
-    if not name:
-        print("Name cannot be empty.")
-        return
-
-    transaction_type = get_type()
-
-    category = input("Enter New Category: ").strip().title()
-
-    if not category:
-        print("Category cannot be empty.")
-        return
-
-    amount = get_amount()
-    date = get_date()
-
-    old_data = asdict(transaction)
-
-    transaction.transaction_name = name
-    transaction.transaction_type = transaction_type
-    transaction.category = category
-    transaction.amount = amount
-    transaction.transaction_date = date
-
-    if save_json(transactions):
-        print("Transaction updated successfully!")
-
-    else:
-        for key, value in old_data.items():
-            setattr(transaction, key, value)
-
-
-# Delete transaction
-def delete_transaction(transactions):
-
-    transaction_id = input(
-        "Enter Transaction ID to delete: "
-    ).strip()
-
-    transaction = find_transaction(
-        transactions, transaction_id
-    )
-
-    if transaction is None:
-        print("Transaction not found.")
-        return
-
-    index = transactions.index(transaction)
-
-    transactions.remove(transaction)
-
-    if save_json(transactions):
-        print("Transaction deleted successfully!")
-
-    else:
-        transactions.insert(index, transaction)
+# Lambda function
+calculate_average = lambda total, count: total / count if count else 0
 
 
 # Calculate income and expenses
 def calculate_totals(transactions):
 
     income = sum(
-        transaction.amount
-        for transaction in transactions
-        if transaction.transaction_type == "Income"
+        t.amount for t in transactions
+        if t.transaction_type == "Income"
     )
 
     expenses = sum(
-        transaction.amount
-        for transaction in transactions
-        if transaction.transaction_type == "Expense"
+        t.amount for t in transactions
+        if t.transaction_type == "Expense"
     )
 
     return income, expenses
@@ -325,26 +47,40 @@ def daily_report(transactions):
 
     print("\n--- DAILY FINANCIAL REPORT ---")
 
-    date = get_date()
+    date = input("Enter Date (DD-MM-YYYY): ").strip()
+
+    try:
+        date = datetime.strptime(
+            date, "%d-%m-%Y"
+        ).strftime("%d-%m-%Y")
+
+    except ValueError:
+        print("Invalid date format!")
+        return
 
     # List comprehension
     result = [
-        transaction for transaction in transactions
-        if transaction.transaction_date == date
+        t for t in transactions
+        if t.transaction_date == date
     ]
 
     if not result:
         print("No transactions found.")
         return
 
-    for transaction in result:
-        display_transaction(transaction)
+    for t in result:
+        print("\nTransaction ID:", t.transaction_id)
+        print("Name:", t.transaction_name)
+        print("Type:", t.transaction_type)
+        print("Category:", t.category)
+        print(f"Amount: Rs. {t.amount:.2f}")
+        print("Date:", t.transaction_date)
 
     income, expenses = calculate_totals(result)
 
-    print(f"Daily Income: Rs. {income:.2f}")
-    print(f"Daily Expenses: Rs. {expenses:.2f}")
-    print(f"Daily Balance: Rs. {income - expenses:.2f}")
+    print("\nDaily Income: Rs.", income)
+    print("Daily Expenses: Rs.", expenses)
+    print("Daily Balance: Rs.", income - expenses)
 
 
 # Monthly financial report
@@ -362,10 +98,9 @@ def monthly_report(transactions):
         return
 
     result = [
-        transaction for transaction in transactions
+        t for t in transactions
         if datetime.strptime(
-            transaction.transaction_date,
-            "%d-%m-%Y"
+            t.transaction_date, "%d-%m-%Y"
         ).strftime("%m-%Y") == valid_month
     ]
 
@@ -375,16 +110,21 @@ def monthly_report(transactions):
 
     print("\n--- MONTHLY FINANCIAL REPORT ---")
 
-    for transaction in result:
-        display_transaction(transaction)
+    for t in result:
+        print("\nTransaction ID:", t.transaction_id)
+        print("Name:", t.transaction_name)
+        print("Type:", t.transaction_type)
+        print("Category:", t.category)
+        print(f"Amount: Rs. {t.amount:.2f}")
+        print("Date:", t.transaction_date)
 
     income, expenses = calculate_totals(result)
 
     savings = income - expenses
 
-    print(f"Monthly Income: Rs. {income:.2f}")
-    print(f"Monthly Expenses: Rs. {expenses:.2f}")
-    print(f"Monthly Savings: Rs. {savings:.2f}")
+    print("\nMonthly Income: Rs.", income)
+    print("Monthly Expenses: Rs.", expenses)
+    print("Monthly Savings: Rs.", savings)
 
 
 # Personal finance summary
@@ -399,9 +139,8 @@ def financial_summary(transactions):
     savings = income - expenses
 
     expense_list = [
-        transaction.amount
-        for transaction in transactions
-        if transaction.transaction_type == "Expense"
+        t.amount for t in transactions
+        if t.transaction_type == "Expense"
     ]
 
     average = calculate_average(
@@ -421,15 +160,11 @@ def financial_summary(transactions):
     print(f"Average Expense: Rs. {average:.2f}")
 
     if income > 0:
-
         savings_rate = (savings / income) * 100
-
         print(f"Savings Rate: {savings_rate:.2f}%")
 
     if expense_list:
-
         highest = max(expense_list)
-
         print(f"Highest Expense: Rs. {highest:.2f}")
 
 
@@ -438,17 +173,17 @@ def category_summary(transactions):
 
     category_totals = {}
 
-    for transaction in transactions:
+    for t in transactions:
 
-        if transaction.transaction_type == "Expense":
+        if t.transaction_type == "Expense":
 
-            category = transaction.category
+            category = t.category
 
             if category in category_totals:
-                category_totals[category] += transaction.amount
+                category_totals[category] += t.amount
 
             else:
-                category_totals[category] = transaction.amount
+                category_totals[category] = t.amount
 
     print("\n--- CATEGORY-WISE EXPENSE REPORT ---")
 
@@ -457,7 +192,6 @@ def category_summary(transactions):
         return
 
     for category, total in category_totals.items():
-
         print(f"{category}: Rs. {total:.2f}")
 
 
@@ -466,16 +200,23 @@ def budget_summary(transactions):
 
     print("\n--- BUDGET ANALYSIS ---")
 
-    budget = get_amount()
+    try:
+        budget = float(input("Enter Budget: "))
+
+        if budget <= 0:
+            print("Budget must be greater than zero.")
+            return
+
+    except ValueError:
+        print("Invalid budget amount!")
+        return
 
     income, expenses = calculate_totals(transactions)
 
     remaining = budget - expenses
 
     print(f"Total Budget: Rs. {budget:.2f}")
-
     print(f"Total Expenses: Rs. {expenses:.2f}")
-
     print(f"Remaining Budget: Rs. {remaining:.2f}")
 
     if expenses <= budget:
@@ -515,8 +256,8 @@ def export_csv(transactions):
 
             writer.writeheader()
 
-            for transaction in transactions:
-                writer.writerow(asdict(transaction))
+            for t in transactions:
+                writer.writerow(asdict(t))
 
         print("CSV dataset exported successfully!")
 
@@ -548,7 +289,6 @@ def view_csv_dataset():
         pd.errors.EmptyDataError,
         pd.errors.ParserError
     ) as error:
-
         print("Error reading CSV:", error)
 
 
@@ -582,84 +322,74 @@ def view_json_dataset():
 # Main function
 def main():
 
-    transactions = load_json()
+    try:
+        with open(JSON_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
 
-    if transactions is None:
-        print("Program stopped to protect existing data.")
+        # Convert dictionaries into Transaction objects
+        transactions = [
+            Transaction(**record) for record in data
+        ]
+
+        print("Previous records loaded successfully!")
+
+    except FileNotFoundError:
+        print("Starting new transaction records.")
+        transactions = []
+
+    except (json.JSONDecodeError, TypeError, ValueError) as error:
+        print("Error loading JSON file:", error)
         return
 
     while True:
 
-        print("\n" + "=" * 55)
-
-        print("                   SPENDSMART")
-
+        print("\n" + "=" * 50)
+        print("                    SPENDSMART ")
         print("       Personal Finance Analytics System")
+        print("=" * 50)
 
-        print("=" * 55)
-
-        print("1. Add Transaction")
-        print("2. View All Transactions")
-        print("3. Search Transaction")
-        print("4. Update Transaction")
-        print("5. Delete Transaction")
-        print("6. Daily Financial Report")
-        print("7. Monthly Financial Report")
-        print("8. Financial Summary")
-        print("9. Category-wise Expense Report")
-        print("10. Budget Analysis")
-        print("11. Export Dataset to CSV")
-        print("12. View CSV Dataset using Pandas")
-        print("13. View JSON Dataset using Pandas")
-        print("14. Exit")
+        print("1. Daily Financial Report")
+        print("2. Monthly Financial Report")
+        print("3. Financial Summary")
+        print("4. Category-wise Expense Report")
+        print("5. Budget Analysis")
+        print("6. Export Dataset to CSV")
+        print("7. View CSV Dataset using Pandas")
+        print("8. View JSON Dataset using Pandas")
+        print("9. Exit")
 
         choice = input("\nEnter your choice: ").strip()
 
         if choice == "1":
-            add_transaction(transactions)
-
-        elif choice == "2":
-            view_transactions(transactions)
-
-        elif choice == "3":
-            search_transaction(transactions)
-
-        elif choice == "4":
-            update_transaction(transactions)
-
-        elif choice == "5":
-            delete_transaction(transactions)
-
-        elif choice == "6":
             daily_report(transactions)
 
-        elif choice == "7":
+        elif choice == "2":
             monthly_report(transactions)
 
-        elif choice == "8":
+        elif choice == "3":
             financial_summary(transactions)
 
-        elif choice == "9":
+        elif choice == "4":
             category_summary(transactions)
 
-        elif choice == "10":
+        elif choice == "5":
             budget_summary(transactions)
 
-        elif choice == "11":
+        elif choice == "6":
             export_csv(transactions)
 
-        elif choice == "12":
+        elif choice == "7":
             view_csv_dataset()
 
-        elif choice == "13":
+        elif choice == "8":
             view_json_dataset()
 
-        elif choice == "14":
+        elif choice == "9":
             print("\nThank you for using SpendSmart!")
             break
 
         else:
-            print("Invalid choice! Select 1 to 14.")
+            print("Invalid choice! Select 1 to 9.")
 
 
 # Program execution
