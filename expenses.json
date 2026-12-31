@@ -1,0 +1,44 @@
+[
+    {
+        "expense_id": "1",
+        "expense_name": "Breakfast",
+        "category": "food",
+        "amount": 100.0,
+        "expense_date": "30-12-2026"
+    },
+    {
+        "expense_id": "2",
+        "expense_name": "Bus ticket",
+        "category": "Transport",
+        "amount": 200.0,
+        "expense_date": "30-12-2026"
+    },
+    {
+        "expense_id": "3",
+        "expense_name": "Books",
+        "category": "Education",
+        "amount": 500.0,
+        "expense_date": "30-12-2026"
+    },
+    {
+        "expense_id": "4",
+        "expense_name": "Lunch",
+        "category": "food",
+        "amount": 150.0,
+        "expense_date": "30-12-2026"
+    },
+    {
+        "expense_id": "5",
+        "expense_name": "Shopping",
+        "category": "Shopping",
+        "amount": 1200.0,
+        "expense_date": "30-12-2026"
+    },
+    {
+        "expense_id": "6",
+        "expense_name": "Mobile Recharge",
+        "category": "Bills",
+        "amount": 299.0,
+        "expense_date": "30-12-2026"
+    }
+]
